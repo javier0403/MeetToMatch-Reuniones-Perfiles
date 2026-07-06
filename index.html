@@ -1,279 +1,90 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Match Creativo - Conectando Talento Creativo Local</title>
-  <link rel="icon" type="image/jpeg" href="Assets/icon/martch.jpg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="Frontend/js/componentes.js"></script>
-  <link rel="stylesheet" href="Frontend/css/landing.css?v=perfil-panel-1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meet to Match POC</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/app.css?v=20260706-2" rel="stylesheet">
 </head>
-
 <body>
-<div id="header"></div>
-<!--<nav class="navbar">
-  <div class="container navbar-container">
-    <div class="navbar-logo">Match Creativo</div>
-    <ul class="navbar-menu">
-      <li><a href="./Frontend/views/login.html">Inicio de sesion </a></li>
-      <li><a href="#hero">Inicio</a></li>
-      <li><a href="#vision">Misión</a></li>
-      <li><a href="./Frontend/views/lista_creativos.html">Creativos</a></li>
-      <li><a href="./Frontend/views/terminos.html">Términos y políticas</a></li>
-    </ul>
-  </div>-->
-</nav>
-  <section class="hero">
-    <div class="hero-grid"></div>
-    <div class="container">
-      <div class="hero-content">
-        <h1 class="hero-title">Match Creativo</h1>
-        <p class="hero-subtitle">Conectando talento creativo local con oportunidades extraordinarias</p>
+  <div id="app-navbar"></div>
 
-        <div class="stats-container">
-          <div class="stat">
-            <div class="stat-number" id="stat-visitas">0</div>
-            <div class="stat-label">Visitas</div>
-          </div>
-          <div class="stat">
-            <div class="stat-number" id="stat-creativos">0</div>
-            <div class="stat-label">Creativos Registrados</div>
-          </div>
-          <div class="stat">
-            <div class="stat-number" id="stat-matches">0</div>
-            <div class="stat-label">Match Iniciados</div>
+  <main class="home-hero">
+    <div class="container py-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <p class="text-uppercase small text-warning fw-bold mb-2">Evento presencial</p>
+          <h1 class="display-5 fw-bold mb-3">Meet to Match</h1>
+          <p class="lead mb-4">Entrada rapida para coordinar reuniones privadas entre asistentes y expositores durante el evento.</p>
+          <div class="d-flex flex-column flex-sm-row gap-2">
+            <a class="btn btn-primary btn-lg" href="solicitudes.html">Panel de solicitudes</a>
+            <a class="btn btn-outline-light btn-lg" href="registro.html">Crear perfil</a>
           </div>
         </div>
 
-        <a href="https://chat.whatsapp.com/HVbGMfrAFrG2SmxDFP0LiU" class="cta-button" target="_blank">
-          Únete a la Comunidad
-          <i data-lucide="arrow-right" width="24" height="24"></i>
-        </a>
+        <div class="col-lg-5">
+          <div class="quick-panel">
+            <h2 class="h4 mb-3">Accesos del evento</h2>
+            <div class="d-grid gap-2">
+              <a class="quick-action" href="solicitudes.html">
+                <span>
+                  <strong>Recibir reuniones</strong>
+                  <small>Revisar, aceptar o rechazar solicitudes.</small>
+                </span>
+              </a>
+              <a class="quick-action" href="participantes.html">
+                <span>
+                  <strong>Ver participantes</strong>
+                  <small>Buscar asistentes y expositores registrados.</small>
+                </span>
+              </a>
+              <a class="quick-action" href="registro.html">
+                <span>
+                  <strong>Registrar perfil</strong>
+                  <small>Crear perfil como asistente o expositor.</small>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="container py-4">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="small text-uppercase text-muted fw-bold mb-2">Paso 1</p>
+            <h2 class="h5">Perfil simple</h2>
+            <p class="mb-0 small-muted">Nombre, empresa, cargo, intereses y lo que busca en el evento.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="small text-uppercase text-muted fw-bold mb-2">Paso 2</p>
+            <h2 class="h5">Solicitud privada</h2>
+            <p class="mb-0 small-muted">El asistente abre un perfil y deja un mensaje para pedir reunion.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="small text-uppercase text-muted fw-bold mb-2">Paso 3</p>
+            <h2 class="h5">Respuesta clara</h2>
+            <p class="mb-0 small-muted">El expositor acepta o rechaza y el estado queda visible.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="vision">
-    <div class="container">
-      <h2 class="vision-title">Nuestra Visión</h2>
-      <div class="vision-cards">
-        <div class="vision-card">
-          <h3>Innovación</h3>
-          <p>Transformamos la manera en que los creativos encuentran y aprovechan oportunidades profesionales.</p>
-        </div>
-        <div class="vision-card">
-          <h3>Comunidad</h3>
-          <p>Construimos una red vibrante de profesionales creativos que se apoyan mutuamente.</p>
-        </div>
-        <div class="vision-card">
-          <h3>Impacto</h3>
-          <p>Generamos un impacto positivo en la industria creativa y en la vida de nuestros usuarios.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="about">
-    <div class="container">
-      <div class="about-content">
-        <div class="about-text">
-          <p>Match Creativo es una plataforma que conecta a profesionales del mundo creativo con quienes están buscando talento. Es un espacio donde puedes mostrar tu trabajo a través de un portafolio digital que realmente brilla.</p>
-          <p>Aquí, las personas pueden encontrarte por tu especialidad, experiencia o ubicación. Y donde las oportunidades reales llegan a quienes tienen algo único que ofrecer.</p>
-          <p>Para creativos: diseñadores, fotógrafos, ilustradores, artistas, escritores, entre otros. Para quienes buscan talento: empresas, emprendedores y organizaciones que necesitan creatividad de verdad.</p>
-        </div>
-        <div class="about-image">
-          <img src="https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg"
-               alt="Equipo creativo trabajando"
-               loading="lazy">
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-
-<section class="creatives">
-  <div class="container" id="lista-creativos">
-    <div class="creatives-grid">
-      <div class="cargando">Cargando creativos...</div>
-    </div>
-  </div>
-</section>
-
-  <div id="perfil-overlay" class="perfil-overlay" aria-hidden="true"></div>
-  <aside id="perfil-panel" class="perfil-panel" aria-hidden="true" aria-labelledby="perfil-panel-title">
-    <button type="button" class="perfil-panel-close" id="cerrar-perfil-panel" aria-label="Cerrar perfil">&times;</button>
-    <div id="perfil-panel-content" class="perfil-panel-content">
-      <p class="perfil-panel-loading">Cargando perfil...</p>
-    </div>
-  </aside>
-
-  <section class="news">
-    <div class="container">
-      <div class="news-content"></div>
-    </div>
-  </section>
-
-      <center>
-        <iframe  height="315" src="https://www.youtube.com/embed/tR-Ley-Qv0Q?si=J8LUmwQZSKxPZO3u" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      </center>
-
-<div id="footer"></div>
-      <!--<footer class="footer">
-  <div class="container footer-grid">
-    <div class="footer-left">
-      <h2>Match Creativo</h2>
-      <p>© 2025 una iniciativa Magallanica.</p>
-     <p>© Alpha team Dev Ver 1.0.02 - última actualización 22-06-2025</p>
-    </div>
-    <div class="footer-right">
-      <p><strong>Email:</strong> hola@matchcreativo.cl</p>
-      <p><strong>Teléfono:</strong> +56 9 9044 0943 </p>
-      <p><strong>Representante:</strong> Floan Luna </p>
-      <p><strong>Red Social:</strong> <a href="https://instagram.com/matchcreativo" target="_blank" rel="noopener noreferrer">@matchcreativo</a></p>
-    </div>
-  </div>
-</footer>-->
-  <script>
-    lucide.createIcons();
-
-    // GSAP Animations
-    gsap.registerPlugin(ScrollTrigger);
-
-    // Hero Animations
-    gsap.to('.hero-title', {
-      opacity: 1,
-      filter: 'blur(0px)',
-      scale: 1,
-      duration: 1.5,
-      ease: 'power4.out'
-    });
-
-    gsap.to('.hero-subtitle', {
-      opacity: 1,
-      y: 0,
-      duration: 1,
-      delay: 0.5
-    });
-
-    gsap.to('.stat', {
-      opacity: 1,
-      y: 0,
-      duration: 1,
-      stagger: 0.2,
-      delay: 0.8
-    });
-
-    gsap.to('.cta-button', {
-      opacity: 1,
-      y: 0,
-      duration: 1,
-      delay: 1.2
-    });
-
-    // Vision Cards Animation
-    gsap.to('.vision-title', {
-      scrollTrigger: {
-        trigger: '.vision-title',
-        start: 'top 80%'
-      },
-      opacity: 1,
-      y: 0,
-      duration: 1
-    });
-
-    gsap.to('.vision-card', {
-      scrollTrigger: {
-        trigger: '.vision-cards',
-        start: 'top 80%'
-      },
-      opacity: 1,
-      y: 0,
-      duration: 1,
-      stagger: 0.2
-    });
-
-    // About Section Animation
-    gsap.to('.about-text', {
-      scrollTrigger: {
-        trigger: '.about-content',
-        start: 'top 80%'
-      },
-      opacity: 1,
-      x: 0,
-      duration: 1
-    });
-
-    gsap.to('.about-image', {
-      scrollTrigger: {
-        trigger: '.about-content',
-        start: 'top 80%'
-      },
-      opacity: 1,
-      x: 0,
-      duration: 1
-    });
-
-
-
-    // Creatives Section Animation
-    gsap.to('.creatives-title', {
-      scrollTrigger: {
-        trigger: '.creatives',
-        start: 'top 80%'
-      },
-      opacity: 1,
-      y: 0,
-      duration: 1
-    });
-
-    gsap.to('.creative-card', {
-      scrollTrigger: {
-        trigger: '.creatives',
-        start: 'top 80%'
-      },
-      opacity: 1,
-      y: 0,
-      duration: 1,
-      stagger: 0.2
-    });
-
-
-        // news Section Animation
-    gsap.to('.news-text', {
-      scrollTrigger: {
-        trigger: '.news-content',
-        start: 'top 80%'
-      },
-      opacity: 1,
-      x: 0,
-      duration: 1
-    });
-
-    gsap.to('.news-image', {
-      scrollTrigger: {
-        trigger: '.news-content',
-        start: 'top 80%'
-      },
-      opacity: 1,
-      x: 0,
-      duration: 1
-    });
-  </script>
-
-  <script src="Frontend/js/carrusel.js"></script>
-  <script src="Frontend/js/config.js"></script>
-  <script src="Frontend/js/noticias_home.js"></script>
-  <script src="Frontend/js/stats_home.js"></script>
-  <script src="Frontend/js/contador_visitas.js"></script>
-  <script src="Frontend/js/index.js?v=perfil-panel-1"></script>
-  <script src="Frontend/js/navbar.js"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js?v=20260706-2"></script>
 </body>
 </html>
