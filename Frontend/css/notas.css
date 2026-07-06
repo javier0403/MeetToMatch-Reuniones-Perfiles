@@ -1,0 +1,82 @@
+.mc-nota-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100000;
+}
+
+.mc-nota-modal {
+  width: min(520px, 92vw);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+  overflow: hidden;
+}
+
+.mc-nota-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: #fff3e0;
+  border-bottom: 1px solid #ffe0b2;
+}
+
+.mc-nota-header h3 {
+  margin: 0;
+  color: #ef6c00;
+}
+
+.mc-nota-close {
+  cursor: pointer;
+  font-size: 22px;
+  color: #ef6c00;
+}
+
+.mc-nota-form { padding: 16px; }
+
+.mc-nota-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.mc-nota-form label { font-weight: 700; color: #333; }
+
+.mc-nota-input,
+.mc-nota-textarea {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 14px;
+  outline: none;
+}
+
+.mc-nota-input:focus,
+.mc-nota-textarea:focus {
+  border-color: #ff9800;
+  box-shadow: 0 0 0 3px rgba(255, 152, 0, .15);
+}
+
+.mc-nota-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+
+.mc-btn-nota {
+  background: #ff9800;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.mc-btn-nota:hover { background: #fb8c00; }
+
+.mc-btn-nota--sec { background: #ff7043; }
+.mc-btn-nota--sec:hover { background: #d85d36; }
+

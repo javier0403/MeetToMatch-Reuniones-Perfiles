@@ -1,0 +1,128 @@
+let usuarios = [];
+let usuarioActual = null;
+let perfilSeleccionado = null;
+let perfilModal;
+let solicitudModal;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  perfilModal = new bootstrap.Modal(document.getElementById('perfilModal'));
+  solicitudModal = new bootstrap.Modal(document.getElementById('solicitudModal'));
+  usuarioActual = await cargarUsuarioActual();
+  await cargarParticipantes();
+
+  document.getElementById('buscar').addEventListener('input', () => {
+    renderParticipantes();
+  });
+
+  document.getElementById('btnAbrirSolicitud').addEventListener('click', abrirSolicitud);
+  document.getElementById('solicitud-form').addEventListener('submit', enviarSolicitud);
+});
+
+async function cargarParticipantes() {
+  const data = await apiGet(API_USUARIOS);
+  usuarios = data.exito ? data.usuarios : [];
+  renderParticipantes();
+}
+
+function renderParticipantes() {
+  const grid = document.getElementById('participantes-grid');
+  const mensaje = document.getElementById('participantes-mensaje');
+  const q = document.getElementById('buscar').value.trim().toLowerCase();
+
+  const filtrados = usuarios.filter((u) => {
+    const texto = `${u.nombre} ${u.apellido || ''} ${u.empresa || ''} ${u.cargo || ''} ${u.intereses || ''}`.toLowerCase();
+    return texto.includes(q);
+  });
+
+  mensaje.innerHTML = '';
+
+  if (!filtrados.length) {
+    grid.innerHTML = '<div class="col-12"><div class="empty-state">No hay participantes para mostrar.</div></div>';
+    return;
+  }
+
+  grid.innerHTML = filtrados.map((u) => `
+    <div class="col-md-6 col-xl-4">
+      <div class="card participant-card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between gap-2 mb-2">
+            <span class="badge text-bg-dark participant-type">${escapar(u.tipo_usuario)}</span>
+            ${usuarioActual && String(usuarioActual.id) === String(u.id) ? '<span class="badge text-bg-secondary">Tu perfil</span>' : ''}
+          </div>
+          <h3 class="h5 mb-1">${escapar(u.nombre)} ${escapar(u.apellido || '')}</h3>
+          <p class="mb-1">${escapar(u.cargo || 'Participante')}</p>
+          <p class="small-muted mb-2">${escapar(u.empresa || 'Sin empresa')}</p>
+          <p class="mb-3">${escapar(u.intereses || 'Sin intereses registrados')}</p>
+          <button class="btn btn-primary w-100" type="button" onclick="verPerfil(${u.id})">Ver perfil</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function verPerfil(id) {
+  perfilSeleccionado = usuarios.find((u) => String(u.id) === String(id));
+  if (!perfilSeleccionado) return;
+
+  document.getElementById('perfilTitulo').textContent = `${perfilSeleccionado.nombre} ${perfilSeleccionado.apellido || ''}`.trim();
+  document.getElementById('perfilContenido').innerHTML = `
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="profile-label">Empresa / institucion</div>
+        <p>${escapar(perfilSeleccionado.empresa || 'No informado')}</p>
+      </div>
+      <div class="col-md-6">
+        <div class="profile-label">Cargo / rol</div>
+        <p>${escapar(perfilSeleccionado.cargo || 'No informado')}</p>
+      </div>
+      <div class="col-12">
+        <div class="profile-label">Intereses</div>
+        <p>${escapar(perfilSeleccionado.intereses || 'No informado')}</p>
+      </div>
+      <div class="col-12">
+        <div class="profile-label">Busca</div>
+        <p>${escapar(perfilSeleccionado.busca || 'No informado')}</p>
+      </div>
+      <div class="col-12">
+        <div class="profile-label">Descripcion</div>
+        <p>${escapar(perfilSeleccionado.descripcion || 'No informado')}</p>
+      </div>
+    </div>
+  `;
+
+  const btn = document.getElementById('btnAbrirSolicitud');
+  btn.disabled = !usuarioActual || String(usuarioActual.id) === String(perfilSeleccionado.id);
+  btn.textContent = !usuarioActual ? 'Registrate para solicitar' : 'Solicitar reunion';
+  perfilModal.show();
+}
+
+function abrirSolicitud() {
+  if (!usuarioActual || !perfilSeleccionado) return;
+  document.getElementById('receptor_id').value = perfilSeleccionado.id;
+  document.getElementById('solicitudDestino').textContent = `Solicitud para ${perfilSeleccionado.nombre} ${perfilSeleccionado.apellido || ''}`;
+  document.getElementById('solicitud-mensaje').innerHTML = '';
+  solicitudModal.show();
+}
+
+async function enviarSolicitud(event) {
+  event.preventDefault();
+  const mensaje = document.getElementById('solicitud-mensaje');
+  const formData = Object.fromEntries(new FormData(event.currentTarget).entries());
+
+  const result = await apiSend(API_SOLICITUDES, 'POST', {
+    solicitante_id: usuarioActual.id,
+    receptor_id: formData.receptor_id,
+    mensaje: formData.mensaje
+  });
+
+  if (!result.exito) {
+    mensaje.innerHTML = `<div class="alert alert-danger">${escapar(result.mensaje || 'No se pudo enviar')}</div>`;
+    return;
+  }
+
+  mensaje.innerHTML = '<div class="alert alert-success">Solicitud enviada. Puedes revisar el estado en Mis solicitudes.</div>';
+  setTimeout(() => {
+    solicitudModal.hide();
+    perfilModal.hide();
+  }, 900);
+}

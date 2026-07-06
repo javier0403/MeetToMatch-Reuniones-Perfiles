@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema de Autenticación</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+
+<body>
+    <header>
+        <a href="../../index.html" class="logo">
+            <i class="fas fa-shield-alt"></i> Dashboard
+        </a>
+        <div class="user-menu">
+            <div class="user-info">
+                <div class="user-name" id="user-name">Usuario</div>
+                <div class="user-email" id="user-email">usuario@ejemplo.com</div>
+            </div>
+            <a href="registro_contactos.html" class="btn-ir-contactos-header">
+                <i class="fas fa-address-book"></i> Ir a Contactos
+            </a>
+            <button class="logout-btn" id="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h1>¡Hola, <span id="welcome-user">Usuario</span>!</h1>
+            <p>Has iniciado sesión correctamente en el sistema.</p>
+            <p><strong>Visitas a la landing page:</strong> <span id="visitas-landing">Cargando...</span></p>
+            <p><strong>Última fecha de visita:</strong> <span id="fecha-landing">Cargando...</span></p>
+            
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Sistema de Autenticación. Todos los derechos reservados.</p>
+    </footer>
+    <script src="../js/config.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/verificarlogin.js"></script>
+</body>
+
+</html>
