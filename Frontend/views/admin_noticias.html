@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Noticias - Match Creativo</title>
+  <link rel="stylesheet" href="../css/terminos.css" />
+  <link rel="stylesheet" href="../css/alertas.css" />
+</head>
+<body>
+  <div id="header"></div>
+
+  <main class="container" style="padding: 20px 16px;">
+    <h1>Gestión de Noticias</h1>
+
+    <section style="margin-top:16px;">
+      <form id="form-noticia" enctype="multipart/form-data" style="display:grid; gap:12px; max-width:700px;">
+        <input type="hidden" name="id" id="n-id" />
+        <div>
+          <label>Título</label>
+          <input type="text" name="titulo" id="n-titulo" required />
+        </div>
+        <div>
+          <label>Texto (puedes usar saltos de línea)</label>
+          <textarea name="texto" id="n-texto" rows="4" required maxlength="1000"></textarea>
+          <div id="contador-palabras" style="font-size: 12px; color: #666; margin-top: 5px;">
+            Palabras: <span id="palabras-count">0</span>/140
+          </div>
+        </div>
+        <div>
+          <label>Link</label>
+          <input type="url" name="link" id="n-link" placeholder="https://..." required />
+        </div>
+        <div>
+          <label>Imagen</label>
+          <input type="file" name="imagen" id="n-imagen" accept="image/*" />
+          <div style="margin-top: 8px;">
+            <img id="n-imagen" src="" alt="Vista previa" style="max-width: 180px; max-height: 120px; display: none; border: 1px solid #ddd; padding: 4px; border-radius: 4px;">
+          </div>
+        </div>
+        <div>
+          <label><input type="checkbox" id="n-activo" checked /> Activo</label>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button type="submit" id="btn-guardar">Guardar</button>
+          <button type="button" id="btn-cancelar" style="display:none;">Cancelar edición</button>
+        </div>
+        <!-- Mensaje de advertencia debajo del botón -->
+        <div id="warning-message" class="warning-message"></div>
+      </form>
+    </section>
+
+    <section style="margin-top:24px;">
+      <h2>Noticias</h2>
+      <div id="lista-noticias" style="display:grid; gap:12px;"></div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <!-- Modal de alerta personalizada -->
+  <div id="alert-overlay" class="alert-overlay"></div>
+  <div id="custom-alert" class="custom-alert">
+    <div class="alert-header">
+      <div id="alert-icon" class="alert-icon warning">!</div>
+      <div id="alert-title" class="alert-title">Límite de palabras excedido</div>
+    </div>
+    <div id="alert-message" class="alert-message"></div>
+    <div class="alert-buttons">
+      <button id="alert-ok" class="alert-btn primary">Entendido</button>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/navbar.js"></script>
+  <script src="../js/admin_noticias.js"></script>
+</body>
+</html>
+

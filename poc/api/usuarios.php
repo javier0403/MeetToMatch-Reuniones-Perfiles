@@ -1,0 +1,127 @@
+<?php
+require_once __DIR__ . '/db.php';
+
+$method = $_SERVER['REQUEST_METHOD'];
+
+try {
+    if ($method === 'GET') {
+        if (isset($_GET['id'])) {
+            $stmt = $conn->prepare('SELECT * FROM usuarios WHERE id = ?');
+            $stmt->execute([$_GET['id']]);
+            $usuario = $stmt->fetch();
+            if (!$usuario) {
+                responder(['exito' => false, 'mensaje' => 'Usuario no encontrado'], 404);
+            }
+            responder(['exito' => true, 'usuario' => $usuario]);
+        }
+
+        $q = trim($_GET['q'] ?? '');
+        if ($q !== '') {
+            $like = '%' . $q . '%';
+            $stmt = $conn->prepare("
+                SELECT * FROM usuarios
+                WHERE nombre LIKE ?
+                   OR apellido LIKE ?
+                   OR empresa LIKE ?
+                   OR cargo LIKE ?
+                   OR intereses LIKE ?
+                ORDER BY FIELD(tipo_usuario, 'Expositor', 'Organizador', 'Asistente'), nombre
+            ");
+            $stmt->execute([$like, $like, $like, $like, $like]);
+        } else {
+            $stmt = $conn->query("
+                SELECT * FROM usuarios
+                ORDER BY FIELD(tipo_usuario, 'Expositor', 'Organizador', 'Asistente'), nombre
+            ");
+        }
+
+        responder(['exito' => true, 'usuarios' => $stmt->fetchAll()]);
+    }
+
+    if ($method === 'POST') {
+        $data = leerJson();
+        if (!requerido($data, 'nombre') || !requerido($data, 'correo')) {
+            responder(['exito' => false, 'mensaje' => 'Nombre y correo son obligatorios'], 400);
+        }
+
+        $tipo = $data['tipo_usuario'] ?? 'Asistente';
+        if (!in_array($tipo, ['Asistente', 'Expositor', 'Organizador'], true)) {
+            $tipo = 'Asistente';
+        }
+
+        $stmt = $conn->prepare("
+            INSERT INTO usuarios (nombre, apellido, correo, empresa, cargo, tipo_usuario, intereses, busca, descripcion)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                nombre = VALUES(nombre),
+                apellido = VALUES(apellido),
+                empresa = VALUES(empresa),
+                cargo = VALUES(cargo),
+                tipo_usuario = VALUES(tipo_usuario),
+                intereses = VALUES(intereses),
+                busca = VALUES(busca),
+                descripcion = VALUES(descripcion)
+        ");
+        $stmt->execute([
+            trim($data['nombre']),
+            trim($data['apellido'] ?? ''),
+            trim($data['correo']),
+            trim($data['empresa'] ?? ''),
+            trim($data['cargo'] ?? ''),
+            $tipo,
+            trim($data['intereses'] ?? ''),
+            trim($data['busca'] ?? ''),
+            trim($data['descripcion'] ?? '')
+        ]);
+
+        $stmtId = $conn->prepare('SELECT id FROM usuarios WHERE correo = ?');
+        $stmtId->execute([trim($data['correo'])]);
+        $usuario = $stmtId->fetch();
+
+        responder(['exito' => true, 'mensaje' => 'Perfil guardado', 'id' => (int)$usuario['id']]);
+    }
+
+    if ($method === 'PUT' || $method === 'PATCH') {
+        $data = leerJson();
+        if (!requerido($data, 'id')) {
+            responder(['exito' => false, 'mensaje' => 'Falta id de usuario'], 400);
+        }
+
+        $stmt = $conn->prepare("
+            UPDATE usuarios
+            SET nombre = ?, apellido = ?, correo = ?, empresa = ?, cargo = ?, tipo_usuario = ?,
+                intereses = ?, busca = ?, descripcion = ?
+            WHERE id = ?
+        ");
+        $stmt->execute([
+            trim($data['nombre'] ?? ''),
+            trim($data['apellido'] ?? ''),
+            trim($data['correo'] ?? ''),
+            trim($data['empresa'] ?? ''),
+            trim($data['cargo'] ?? ''),
+            $data['tipo_usuario'] ?? 'Asistente',
+            trim($data['intereses'] ?? ''),
+            trim($data['busca'] ?? ''),
+            trim($data['descripcion'] ?? ''),
+            (int)$data['id']
+        ]);
+
+        responder(['exito' => true, 'mensaje' => 'Usuario actualizado']);
+    }
+
+    if ($method === 'DELETE') {
+        $data = leerJson();
+        $id = $_GET['id'] ?? ($data['id'] ?? null);
+        if (!$id) {
+            responder(['exito' => false, 'mensaje' => 'Falta id de usuario'], 400);
+        }
+
+        $stmt = $conn->prepare('DELETE FROM usuarios WHERE id = ?');
+        $stmt->execute([$id]);
+        responder(['exito' => true, 'mensaje' => 'Usuario eliminado']);
+    }
+
+    responder(['exito' => false, 'mensaje' => 'Metodo no soportado'], 405);
+} catch (Exception $e) {
+    responder(['exito' => false, 'mensaje' => $e->getMessage()], 500);
+}
