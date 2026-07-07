@@ -37,13 +37,13 @@ El objetivo es demostrar este flujo:
 Primero ejecutar el instalador:
 
 ```text
-http://localhost/NOMBRE_CARPETA/instalar.php
+http://localhost/MeetToMatch-Reuniones-Perfiles/instalar.php
 ```
 
 Luego abrir:
 
 ```text
-http://localhost/NOMBRE_CARPETA/
+http://localhost/MeetToMatch-Reuniones-Perfiles/
 ```
 
 Reemplazar `NOMBRE_CARPETA` por el nombre real de la carpeta dentro de `htdocs`.
