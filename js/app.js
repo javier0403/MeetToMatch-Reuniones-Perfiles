@@ -93,8 +93,28 @@ function navbar() {
   `;
 }
 
+function footer() {
+  return `
+    <footer class="footer">
+      <div class="container py-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+        <div>
+          <a class="navbar-brand fw-bold d-inline-flex align-items-center gap-2" href="index.html">
+            <span class="brand-dot"></span>Meet to Match POC
+          </a>
+          <p class="small text-white-50 mb-0 mt-1">Conecta asistentes, expositores y organizaciones durante el evento.</p>
+        </div>
+        <p class="small text-white-50 mb-0 mt-1">Prueba de concepto, sujeta a futuras modificaciones.</p>
+      </div>
+    </footer>
+  `;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const nav = document.getElementById('app-navbar');
   if (nav) nav.innerHTML = navbar();
+
+  const footerEl = document.getElementById('app-footer');
+  if (footerEl) footerEl.innerHTML = footer();
+
   cargarUsuarioActual();
 });
