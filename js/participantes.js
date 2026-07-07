@@ -3,6 +3,7 @@ let usuarioActual = null;
 let perfilSeleccionado = null;
 let perfilModal;
 let solicitudModal;
+let cargoSeleccionado = '';
 
 document.addEventListener('DOMContentLoaded', async () => {
   perfilModal = new bootstrap.Modal(document.getElementById('perfilModal'));
@@ -14,6 +15,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderParticipantes();
   });
 
+  document.getElementById('filtro-cargo').addEventListener('change', () => {
+    cargoSeleccionado = document.getElementById('filtro-cargo').value.trim();
+    renderParticipantes();
+  });
+
   document.getElementById('btnAbrirSolicitud').addEventListener('click', abrirSolicitud);
   document.getElementById('solicitud-form').addEventListener('submit', enviarSolicitud);
 });
@@ -21,17 +27,43 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function cargarParticipantes() {
   const data = await apiGet(API_USUARIOS);
   usuarios = data.exito ? data.usuarios : [];
+  poblarFiltroCargos();
   renderParticipantes();
+}
+
+function poblarFiltroCargos() {
+  const select = document.getElementById('filtro-cargo');
+  if (!select) return;
+
+  const cargos = [];
+  const vistos = new Set();
+
+  usuarios.forEach((usuario) => {
+    const cargo = String(usuario.cargo || '').trim();
+    if (!cargo || vistos.has(cargo.toLowerCase())) return;
+    vistos.add(cargo.toLowerCase());
+    cargos.push(cargo);
+  });
+
+  select.innerHTML = '<option value="">Todos los cargos</option>' + cargos.map((cargo) => `
+    <option value="${escapar(cargo)}">${escapar(cargo)}</option>
+  `).join('');
+
+  if (cargoSeleccionado) {
+    select.value = cargoSeleccionado;
+  }
 }
 
 function renderParticipantes() {
   const grid = document.getElementById('participantes-grid');
   const mensaje = document.getElementById('participantes-mensaje');
   const q = document.getElementById('buscar').value.trim().toLowerCase();
+  const cargo = cargoSeleccionado.trim().toLowerCase();
 
   const filtrados = usuarios.filter((u) => {
     const texto = `${u.nombre} ${u.apellido || ''} ${u.empresa || ''} ${u.cargo || ''} ${u.intereses || ''}`.toLowerCase();
-    return texto.includes(q);
+    const cargoUsuario = String(u.cargo || '').trim().toLowerCase();
+    return texto.includes(q) && (!cargo || cargoUsuario === cargo);
   });
 
   mensaje.innerHTML = '';
