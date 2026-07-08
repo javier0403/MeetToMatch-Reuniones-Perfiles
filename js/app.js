@@ -84,6 +84,8 @@ function navbar() {
             <li class="nav-item"><a class="nav-link" href="solicitudes.html">Solicitudes</a></li>
           </ul>
           <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-info" type="button" onclick="mostrarMiQR()" id="btn-mi-qr" style="display: none;">Mi QR</button>
+            <button class="btn btn-sm btn-outline-warning" type="button" onclick="abrirEscanerQR()">Escanear</button>
             <span class="navbar-text small">Usuario: <strong id="usuario-actual-label">...</strong></span>
             <button class="btn btn-sm btn-outline-light" type="button" onclick="limpiarSesionDemo()">Cambiar</button>
           </div>
@@ -93,8 +95,114 @@ function navbar() {
   `;
 }
 
+function inyectarModalesQR() {
+  const container = document.getElementById('qr-modals-container');
+  if (!container) return;
+
+  container.innerHTML = `
+    <!-- Modal para mostrar Mi QR -->
+    <div class="modal fade" id="miQrModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title w-100 text-center">Mi código QR</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body text-center pb-4">
+            <p class="small text-muted mb-3">Muestra este código para que otros vean tu perfil.</p>
+            <div id="mi-qr-code" class="d-flex justify-content-center bg-white p-3 rounded shadow-sm d-inline-block"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal para Escanear QR -->
+    <div class="modal fade" id="escanearQrModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header border-0">
+            <h5 class="modal-title">Escanear código QR</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-0">
+            <div id="qr-reader" style="width:100%"></div>
+          </div>
+          <div class="modal-footer border-0 justify-content-center">
+            <p class="small text-muted mb-0">Apunta la cámara al código QR de otro participante.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+let qrcodeObj = null;
+let html5QrcodeScanner = null;
+
+function mostrarMiQR() {
+  const id = getUsuarioId();
+  if (!id) {
+    alert("Debes estar registrado para tener un QR.");
+    return;
+  }
+
+  // Build the URL to my profile
+  const urlBase = window.location.href.split('/').slice(0, -1).join('/');
+  const profileUrl = `${urlBase}/participantes.html?ver_perfil=${id}`;
+
+  const qrContainer = document.getElementById('mi-qr-code');
+  qrContainer.innerHTML = ''; // clear previous
+
+  qrcodeObj = new QRCode(qrContainer, {
+    text: profileUrl,
+    width: 200,
+    height: 200,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  const modal = new bootstrap.Modal(document.getElementById('miQrModal'));
+  modal.show();
+}
+
+function abrirEscanerQR() {
+  const modalEl = document.getElementById('escanearQrModal');
+  const modal = new bootstrap.Modal(modalEl);
+  
+  modalEl.addEventListener('hidden.bs.modal', function () {
+    if (html5QrcodeScanner) {
+      html5QrcodeScanner.clear().catch(e => console.error("Failed to clear scanner", e));
+      html5QrcodeScanner = null;
+    }
+  }, { once: true });
+
+  modal.show();
+
+  // Initialize after modal is shown to ensure width is calculated
+  setTimeout(() => {
+    html5QrcodeScanner = new Html5QrcodeScanner(
+      "qr-reader", { fps: 10, qrbox: {width: 250, height: 250} }, false);
+    
+    html5QrcodeScanner.render((decodedText, decodedResult) => {
+      // on success
+      html5QrcodeScanner.clear();
+      modal.hide();
+      window.location.href = decodedText;
+    }, (error) => {
+      // ignore errors while scanning
+    });
+  }, 200);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const nav = document.getElementById('app-navbar');
   if (nav) nav.innerHTML = navbar();
-  cargarUsuarioActual();
+  inyectarModalesQR();
+  cargarUsuarioActual().then(u => {
+    if (u) {
+      const btnQR = document.getElementById('btn-mi-qr');
+      if (btnQR) btnQR.style.display = 'inline-block';
+    }
+  });
 });
