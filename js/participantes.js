@@ -16,6 +16,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('btnAbrirSolicitud').addEventListener('click', abrirSolicitud);
   document.getElementById('solicitud-form').addEventListener('submit', enviarSolicitud);
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const verPerfilId = urlParams.get('ver_perfil');
+  if (verPerfilId) {
+    verPerfil(verPerfilId);
+  }
 });
 
 async function cargarParticipantes() {
