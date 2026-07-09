@@ -65,9 +65,9 @@ function renderRecibidas(solicitudes) {
             <div class="profile-label">Busca</div>
             <p class="mb-0">${escapar(s.solicitante_busca || 'No informado')}</p>
           </div>
-          <div class="d-flex gap-2">
-            <button class="btn btn-success" type="button" onclick="actualizarEstado(${s.id}, 'Aceptada')" ${s.estado !== 'Pendiente' ? 'disabled' : ''}>Aceptar</button>
-            <button class="btn btn-outline-danger" type="button" onclick="actualizarEstado(${s.id}, 'Rechazada')" ${s.estado !== 'Pendiente' ? 'disabled' : ''}>Rechazar</button>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-action-accept" type="button" onclick="actualizarEstado(${s.id}, 'Aceptada')" ${s.estado !== 'Pendiente' ? 'disabled' : ''}>Aceptar</button>
+            <button class="btn btn-action-reject" type="button" onclick="actualizarEstado(${s.id}, 'Rechazada')" ${s.estado !== 'Pendiente' ? 'disabled' : ''}>Rechazar</button>
           </div>
         </div>
       </div>
