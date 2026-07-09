@@ -30,6 +30,19 @@ function requerido($data, $campo)
     return isset($data[$campo]) && trim((string)$data[$campo]) !== '';
 }
 
+function asegurarColumnasSolicitudes(PDO $conn, $nameDb)
+{
+    $stmt = $conn->prepare("
+        SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'solicitudes_reunion' AND COLUMN_NAME = 'disponibilidad_sugerida'
+    ");
+    $stmt->execute([$nameDb]);
+
+    if ((int)$stmt->fetchColumn() === 0) {
+        $conn->exec("ALTER TABLE solicitudes_reunion ADD disponibilidad_sugerida VARCHAR(40) NULL AFTER mensaje");
+    }
+}
+
 $envPath = __DIR__ . '/../.env';
 
 if (!file_exists($envPath)) {
@@ -62,6 +75,7 @@ try {
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
     $conn->exec('SET NAMES utf8mb4');
+    asegurarColumnasSolicitudes($conn, $nameDb);
 } catch (Exception $e) {
     responder(['exito' => false, 'mensaje' => 'Error de conexion MySQL: ' . $e->getMessage()], 500);
 }
