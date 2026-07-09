@@ -120,9 +120,11 @@ async function enviarSolicitud(event) {
     return;
   }
 
-  mensaje.innerHTML = '<div class="alert alert-success">Solicitud enviada. Puedes revisar el estado en Mis solicitudes.</div>';
+  const avisoCorreo = result.correo && !result.correo.enviado ? `<br><small>${escapar(result.correo.mensaje)}</small>` : '';
+  mensaje.innerHTML = `<div class="alert alert-success">${escapar(result.mensaje || 'Solicitud enviada')}. Puedes revisar el estado en Mis solicitudes.${avisoCorreo}</div>`;
   setTimeout(() => {
     solicitudModal.hide();
     perfilModal.hide();
   }, 900);
 }
+
