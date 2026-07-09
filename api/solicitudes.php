@@ -4,6 +4,22 @@ require_once __DIR__ . '/mail.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 
+function disponibilidadPermitida($valor)
+{
+    $valor = trim((string)$valor);
+    $permitidas = ['Ahora', 'En 15 minutos', 'En 30 minutos', 'Despues de la charla'];
+
+    if ($valor === '') {
+        return 'Ahora';
+    }
+
+    if (!in_array($valor, $permitidas, true)) {
+        responder(['exito' => false, 'mensaje' => 'Disponibilidad sugerida invalida'], 400);
+    }
+
+    return $valor;
+}
+
 function selectSolicitudes($conn, $campo, $usuarioId)
 {
     $sql = "
@@ -65,6 +81,8 @@ try {
             responder(['exito' => false, 'mensaje' => 'No puedes solicitar una reunion contigo mismo'], 400);
         }
 
+        $disponibilidad = disponibilidadPermitida($data['disponibilidad_sugerida'] ?? '');
+
         $stmtCheck = $conn->prepare("
             SELECT id FROM solicitudes_reunion
             WHERE solicitante_id = ? AND receptor_id = ? AND estado = 'Pendiente'
@@ -76,13 +94,14 @@ try {
         }
 
         $stmt = $conn->prepare("
-            INSERT INTO solicitudes_reunion (solicitante_id, receptor_id, mensaje, estado)
-            VALUES (?, ?, ?, 'Pendiente')
+            INSERT INTO solicitudes_reunion (solicitante_id, receptor_id, mensaje, disponibilidad_sugerida, estado)
+            VALUES (?, ?, ?, ?, 'Pendiente')
         ");
         $stmt->execute([
             (int)$data['solicitante_id'],
             (int)$data['receptor_id'],
-            trim($data['mensaje'] ?? '')
+            trim($data['mensaje'] ?? ''),
+            $disponibilidad
         ]);
 
         $solicitudId = (int)$conn->lastInsertId();
@@ -128,4 +147,3 @@ try {
 } catch (Exception $e) {
     responder(['exito' => false, 'mensaje' => $e->getMessage()], 500);
 }
-

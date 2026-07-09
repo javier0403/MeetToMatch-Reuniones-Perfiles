@@ -101,6 +101,7 @@ function abrirSolicitud() {
   document.getElementById('receptor_id').value = perfilSeleccionado.id;
   document.getElementById('solicitudDestino').textContent = `Solicitud para ${perfilSeleccionado.nombre} ${perfilSeleccionado.apellido || ''}`;
   document.getElementById('solicitud-mensaje').innerHTML = '';
+  document.getElementById('disponibilidad_sugerida').value = 'Ahora';
   solicitudModal.show();
 }
 
@@ -112,7 +113,8 @@ async function enviarSolicitud(event) {
   const result = await apiSend(API_SOLICITUDES, 'POST', {
     solicitante_id: usuarioActual.id,
     receptor_id: formData.receptor_id,
-    mensaje: formData.mensaje
+    mensaje: formData.mensaje,
+    disponibilidad_sugerida: formData.disponibilidad_sugerida
   });
 
   if (!result.exito) {
@@ -127,4 +129,3 @@ async function enviarSolicitud(event) {
     perfilModal.hide();
   }, 900);
 }
-
