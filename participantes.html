@@ -22,7 +22,17 @@
     <div class="card mb-4">
       <div class="card-body">
         <label class="form-label">Buscar por nombre, empresa, cargo o interés</label>
-        <input id="buscar" class="form-control" placeholder="Ej: expositor, tecnología, INACAP">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-8">
+            <input id="buscar" class="form-control" placeholder="Ej: expositor, tecnología, INACAP">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label mb-1">Filtrar por cargo</label>
+            <select id="filtro-cargo" class="form-select">
+              <option value="">Todos los cargos</option>
+            </select>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -69,6 +79,8 @@
       </div>
     </div>
   </div>
+
+  <div id="app-footer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/app.js?v=20260707-1"></script>
