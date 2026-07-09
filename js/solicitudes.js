@@ -1,6 +1,8 @@
 let usuariosSolicitud = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
+  const usuarioQuery = new URLSearchParams(window.location.search).get('usuario');
+  if (usuarioQuery) setUsuarioId(usuarioQuery);
   await cargarSelectorUsuarios();
   await cargarSolicitudes();
 
@@ -106,3 +108,4 @@ async function actualizarEstado(id, estado) {
   }
   await cargarSolicitudes();
 }
+

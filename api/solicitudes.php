@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/mail.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -84,7 +85,15 @@ try {
             trim($data['mensaje'] ?? '')
         ]);
 
-        responder(['exito' => true, 'mensaje' => 'Solicitud enviada', 'id' => (int)$conn->lastInsertId()]);
+        $solicitudId = (int)$conn->lastInsertId();
+        $correo = enviarCorreoSolicitudReunion($conn, $solicitudId);
+
+        responder([
+            'exito' => true,
+            'mensaje' => $correo['enviado'] ? 'Solicitud enviada y correo notificado' : 'Solicitud enviada',
+            'id' => $solicitudId,
+            'correo' => $correo
+        ]);
     }
 
     if ($method === 'PUT' || $method === 'PATCH') {
@@ -119,3 +128,4 @@ try {
 } catch (Exception $e) {
     responder(['exito' => false, 'mensaje' => $e->getMessage()], 500);
 }
+
