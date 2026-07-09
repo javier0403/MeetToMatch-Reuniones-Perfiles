@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS solicitudes_reunion (
   solicitante_id INT NOT NULL,
   receptor_id INT NOT NULL,
   mensaje TEXT NULL,
+  disponibilidad_sugerida VARCHAR(40) NULL,
   estado ENUM('Pendiente','Aceptada','Rechazada') NOT NULL DEFAULT 'Pendiente',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
@@ -36,3 +37,4 @@ ON DUPLICATE KEY UPDATE
   intereses = VALUES(intereses),
   busca = VALUES(busca),
   descripcion = VALUES(descripcion);
+
