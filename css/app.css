@@ -13,6 +13,7 @@ body {
   color: var(--poc-text);
 }
 
+<<<<<<< HEAD
 .navbar {
   background: var(--poc-primary);
 }
@@ -20,7 +21,27 @@ body {
 .navbar .navbar-brand,
 .navbar .nav-link,
 .navbar .navbar-text {
+=======
+.navbar,
+.footer {
+  background: var(--poc-dark);
+}
+
+.navbar-brand,
+.nav-link,
+.navbar-text,
+.footer .nav-link,
+.footer .navbar-brand {
+>>>>>>> origin/Feature/PVidela/2026-07-07/Filtro-participantes-y-Footer
   color: #fff !important;
+}
+
+.footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footer .nav-link:hover {
+  color: var(--poc-primary) !important;
 }
 
 .brand-dot {
