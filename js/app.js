@@ -95,7 +95,6 @@ function navbar() {
   `;
 }
 
-<<<<<<< HEAD
 function footer() {
   return `
     <footer class="footer">
@@ -112,49 +111,38 @@ function footer() {
   `;
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const nav = document.getElementById('app-navbar');
-  if (nav) nav.innerHTML = navbar();
-
-  const footerEl = document.getElementById('app-footer');
-  if (footerEl) footerEl.innerHTML = footer();
-
-  cargarUsuarioActual();
-=======
 function inyectarModalesQR() {
   const container = document.getElementById('qr-modals-container');
   if (!container) return;
 
   container.innerHTML = `
-    <!-- Modal para mostrar Mi QR -->
     <div class="modal fade" id="miQrModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content">
+        <div class="modal-content qr-modal-content">
           <div class="modal-header border-0 pb-0">
-            <h5 class="modal-title w-100 text-center">Mi código QR</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <h5 class="modal-title w-100 text-center">Mi codigo QR</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
           </div>
           <div class="modal-body text-center pb-4">
-            <p class="small text-muted mb-3">Muestra este código para que otros vean tu perfil.</p>
+            <p class="small text-muted mb-3">Muestra este codigo para que otros vean tu perfil.</p>
             <div id="mi-qr-code" class="d-flex justify-content-center bg-white p-3 rounded shadow-sm d-inline-block"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Modal para Escanear QR -->
     <div class="modal fade" id="escanearQrModal" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header border-0">
-            <h5 class="modal-title">Escanear código QR</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-dialog modal-dialog-centered qr-modal-dialog">
+        <div class="modal-content qr-modal-content">
+          <div class="modal-header qr-modal-header">
+            <div><p class="qr-modal-kicker mb-1">Conexion rapida</p><h5 class="modal-title">Escanear codigo QR</h5></div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
           </div>
-          <div class="modal-body p-0">
-            <div id="qr-reader" style="width:100%"></div>
+          <div class="modal-body qr-modal-body">
+            <div class="qr-reader-shell"><div id="qr-reader"></div></div>
           </div>
-          <div class="modal-footer border-0 justify-content-center">
-            <p class="small text-muted mb-0">Apunta la cámara al código QR de otro participante.</p>
+          <div class="modal-footer qr-modal-footer">
+            <span class="qr-tip-dot"></span><p class="small text-muted mb-0">Apunta la camara al codigo QR de otro participante.</p>
           </div>
         </div>
       </div>
@@ -168,23 +156,22 @@ let html5QrcodeScanner = null;
 function mostrarMiQR() {
   const id = getUsuarioId();
   if (!id) {
-    alert("Debes estar registrado para tener un QR.");
+    alert('Debes estar registrado para tener un QR.');
     return;
   }
 
-  // Build the URL to my profile
   const urlBase = window.location.href.split('/').slice(0, -1).join('/');
   const profileUrl = `${urlBase}/participantes.html?ver_perfil=${id}`;
-
   const qrContainer = document.getElementById('mi-qr-code');
-  qrContainer.innerHTML = ''; // clear previous
+  if (!qrContainer) return;
 
+  qrContainer.innerHTML = '';
   qrcodeObj = new QRCode(qrContainer, {
     text: profileUrl,
     width: 200,
     height: 200,
-    colorDark: "#000000",
-    colorLight: "#ffffff",
+    colorDark: '#000000',
+    colorLight: '#ffffff',
     correctLevel: QRCode.CorrectLevel.H
   });
 
@@ -192,44 +179,67 @@ function mostrarMiQR() {
   modal.show();
 }
 
+function mejorarInterfazScannerQR() {
+  const reader = document.getElementById('qr-reader');
+  if (!reader) return;
+
+  reader.querySelectorAll('button').forEach(button => {
+    const text = button.textContent.trim();
+    if (text.includes('Request Camera Permissions')) button.textContent = 'Permitir camara';
+    if (text.includes('Stop Scanning')) button.textContent = 'Detener scanner';
+    if (text.includes('Start Scanning')) button.textContent = 'Iniciar scanner';
+  });
+
+  reader.querySelectorAll('a').forEach(link => {
+    const text = link.textContent.trim();
+    if (text.includes('Scan an Image File')) link.textContent = 'Escanear imagen';
+    if (text.includes('Scan using camera directly')) link.textContent = 'Usar camara';
+  });
+}
+
 function abrirEscanerQR() {
   const modalEl = document.getElementById('escanearQrModal');
+  if (!modalEl) return;
+
   const modal = new bootstrap.Modal(modalEl);
-  
-  modalEl.addEventListener('hidden.bs.modal', function () {
+  modalEl.addEventListener('hidden.bs.modal', () => {
     if (html5QrcodeScanner) {
-      html5QrcodeScanner.clear().catch(e => console.error("Failed to clear scanner", e));
+      html5QrcodeScanner.clear().catch(error => console.error('No se pudo limpiar el scanner QR', error));
       html5QrcodeScanner = null;
     }
   }, { once: true });
 
   modal.show();
 
-  // Initialize after modal is shown to ensure width is calculated
   setTimeout(() => {
-    html5QrcodeScanner = new Html5QrcodeScanner(
-      "qr-reader", { fps: 10, qrbox: {width: 250, height: 250} }, false);
-    
-    html5QrcodeScanner.render((decodedText, decodedResult) => {
-      // on success
+    html5QrcodeScanner = new Html5QrcodeScanner('qr-reader', {
+      fps: 10,
+      qrbox: { width: 230, height: 230 },
+      rememberLastUsedCamera: true
+    }, false);
+
+    html5QrcodeScanner.render((decodedText) => {
       html5QrcodeScanner.clear();
       modal.hide();
       window.location.href = decodedText;
-    }, (error) => {
-      // ignore errors while scanning
-    });
+    }, () => {});
+
+    setTimeout(mejorarInterfazScannerQR, 250);
   }, 200);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   const nav = document.getElementById('app-navbar');
   if (nav) nav.innerHTML = navbar();
+
+  const footerEl = document.getElementById('app-footer');
+  if (footerEl) footerEl.innerHTML = footer();
+
   inyectarModalesQR();
-  cargarUsuarioActual().then(u => {
-    if (u) {
+  cargarUsuarioActual().then(usuario => {
+    if (usuario) {
       const btnQR = document.getElementById('btn-mi-qr');
       if (btnQR) btnQR.style.display = 'inline-block';
     }
   });
->>>>>>> Feature/fcofre/2026/07/08/funcionalidad-qr
 });
