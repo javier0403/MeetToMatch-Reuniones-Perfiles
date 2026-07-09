@@ -1,6 +1,8 @@
 let usuariosSolicitud = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
+  const usuarioQuery = new URLSearchParams(window.location.search).get('usuario');
+  if (usuarioQuery) setUsuarioId(usuarioQuery);
   await cargarSelectorUsuarios();
   await cargarSolicitudes();
 
@@ -58,6 +60,7 @@ function renderRecibidas(solicitudes) {
             <span class="status-pill ${estadoClase(s.estado)}">${escapar(s.estado)}</span>
           </div>
           <p class="small-muted mb-2">${escapar(s.solicitante_cargo || 'Participante')} - ${escapar(s.solicitante_empresa || 'Sin empresa')}</p>
+          <p><strong>Disponibilidad:</strong> ${escapar(s.disponibilidad_sugerida || 'Ahora')}</p>
           <p><strong>Mensaje:</strong> ${escapar(s.mensaje || 'Sin mensaje')}</p>
           <div class="border rounded p-3 mb-3 bg-light">
             <div class="profile-label">Intereses</div>
@@ -91,6 +94,7 @@ function renderEnviadas(solicitudes) {
             <span class="status-pill ${estadoClase(s.estado)}">${escapar(s.estado)}</span>
           </div>
           <p class="small-muted mb-2">${escapar(s.receptor_cargo || 'Participante')} - ${escapar(s.receptor_empresa || 'Sin empresa')}</p>
+          <p><strong>Disponibilidad:</strong> ${escapar(s.disponibilidad_sugerida || 'Ahora')}</p>
           <p class="mb-0"><strong>Tu mensaje:</strong> ${escapar(s.mensaje || 'Sin mensaje')}</p>
         </div>
       </div>
