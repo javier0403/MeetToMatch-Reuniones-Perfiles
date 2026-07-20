@@ -45,12 +45,14 @@
                     <input class="form-control" name="cargo">
                   </div>
                   <div class="col-12">
-                    <label class="form-label">Tipo de usuario</label>
-                    <select class="form-select" name="tipo_usuario">
-                      <option>Asistente</option>
-                      <option>Expositor</option>
-                      <option>Organizador</option>
+                    <label class="form-label" for="tipo_usuario">Categoría de participante *</label>
+                    <select class="form-select" id="tipo_usuario" name="tipo_usuario" required>
+                      <option value="" selected disabled>Selecciona una categoría</option>
+                      <option value="Organizador">Organizador</option>
+                      <option value="Expositor">Expositor</option>
+                      <option value="Asistente">Asistente</option>
                     </select>
+                    <div class="form-text">Elige el rol que tendrás dentro del evento.</div>
                   </div>
                   <div class="col-12">
                     <label class="form-label">Intereses</label>
@@ -82,6 +84,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <script src="js/app.js?v=20260707-1"></script>
-  <script src="js/registro.js?v=20260707-1"></script>
+  <script src="js/registro.js?v=20260720-1"></script>
 </body>
 </html>

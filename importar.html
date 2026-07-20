@@ -24,7 +24,7 @@
             <form id="luma-form">
               <label class="form-label" for="archivo">Archivo CSV de Luma</label>
               <input class="form-control" id="archivo" name="archivo" type="file" accept=".csv,text/csv" required>
-              <div class="form-text">Se importan aprobados. Organizer, exhibitor y speaker se clasifican automáticamente; el resto queda como Asistente.</div>
+              <div class="form-text">Se importan aprobados. Las entradas Organizador, Expositor y Asistente se clasifican automáticamente; también se reconoce una columna Tipo de participante o Categoría.</div>
               <div class="form-check mt-3">
                 <input class="form-check-input" type="checkbox" id="incluir-no-aprobados" name="incluir_no_aprobados" value="1">
                 <label class="form-check-label" for="incluir-no-aprobados">Incluir también registros no aprobados o rechazados</label>
@@ -60,4 +60,3 @@
   <script src="js/importar.js?v=20260720-1"></script>
 </body>
 </html>
-

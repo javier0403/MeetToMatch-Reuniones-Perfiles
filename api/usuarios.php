@@ -40,13 +40,13 @@ try {
 
     if ($method === 'POST') {
         $data = leerJson();
-        if (!requerido($data, 'nombre') || !requerido($data, 'correo')) {
-            responder(['exito' => false, 'mensaje' => 'Nombre y correo son obligatorios'], 400);
+        if (!requerido($data, 'nombre') || !requerido($data, 'correo') || !requerido($data, 'tipo_usuario')) {
+            responder(['exito' => false, 'mensaje' => 'Nombre, correo y categoria de participante son obligatorios'], 400);
         }
 
-        $tipo = $data['tipo_usuario'] ?? 'Asistente';
+        $tipo = trim((string)$data['tipo_usuario']);
         if (!in_array($tipo, ['Asistente', 'Expositor', 'Organizador'], true)) {
-            $tipo = 'Asistente';
+            responder(['exito' => false, 'mensaje' => 'Categoria de participante invalida'], 400);
         }
 
         $stmt = $conn->prepare("
@@ -65,7 +65,7 @@ try {
         $stmt->execute([
             trim($data['nombre']),
             trim($data['apellido'] ?? ''),
-            trim($data['correo']),
+            strtolower(trim($data['correo'])),
             trim($data['empresa'] ?? ''),
             trim($data['cargo'] ?? ''),
             $tipo,
@@ -75,7 +75,7 @@ try {
         ]);
 
         $stmtId = $conn->prepare('SELECT id FROM usuarios WHERE correo = ?');
-        $stmtId->execute([trim($data['correo'])]);
+        $stmtId->execute([strtolower(trim($data['correo']))]);
         $usuario = $stmtId->fetch();
 
         responder(['exito' => true, 'mensaje' => 'Perfil guardado', 'id' => (int)$usuario['id']]);
