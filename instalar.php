@@ -10,6 +10,7 @@ if (!file_exists($sqlPath)) {
 try {
     $sql = file_get_contents($sqlPath);
     $conn->exec($sql);
+    asegurarEsquema($conn, $nameDb);
     responder([
         'exito' => true,
         'mensaje' => 'Tablas POC creadas y datos demo cargados',

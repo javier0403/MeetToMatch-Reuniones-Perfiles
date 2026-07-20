@@ -30,17 +30,80 @@ function requerido($data, $campo)
     return isset($data[$campo]) && trim((string)$data[$campo]) !== '';
 }
 
-function asegurarColumnasSolicitudes(PDO $conn, $nameDb)
+function tablaExiste(PDO $conn, $nameDb, $tabla)
+{
+    $stmt = $conn->prepare("
+        SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?
+    ");
+    $stmt->execute([$nameDb, $tabla]);
+    return (int)$stmt->fetchColumn() > 0;
+}
+
+function columnaExiste(PDO $conn, $nameDb, $tabla, $columna)
 {
     $stmt = $conn->prepare("
         SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
-        WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'solicitudes_reunion' AND COLUMN_NAME = 'disponibilidad_sugerida'
+        WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?
     ");
-    $stmt->execute([$nameDb]);
+    $stmt->execute([$nameDb, $tabla, $columna]);
+    return (int)$stmt->fetchColumn() > 0;
+}
 
-    if ((int)$stmt->fetchColumn() === 0) {
-        $conn->exec("ALTER TABLE solicitudes_reunion ADD disponibilidad_sugerida VARCHAR(40) NULL AFTER mensaje");
+function agregarColumnaSiFalta(PDO $conn, $nameDb, $tabla, $columna, $definicion)
+{
+    if (!columnaExiste($conn, $nameDb, $tabla, $columna)) {
+        $conn->exec("ALTER TABLE `$tabla` ADD `$columna` $definicion");
     }
+}
+
+function asegurarEsquema(PDO $conn, $nameDb)
+{
+    $conn->exec("
+        CREATE TABLE IF NOT EXISTS eventos (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          nombre VARCHAR(180) NOT NULL,
+          slug VARCHAR(180) NOT NULL UNIQUE,
+          fecha_inicio DATETIME NULL,
+          fecha_fin DATETIME NULL,
+          activo TINYINT(1) NOT NULL DEFAULT 1,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ");
+
+    if (tablaExiste($conn, $nameDb, 'solicitudes_reunion')) {
+        agregarColumnaSiFalta($conn, $nameDb, 'solicitudes_reunion', 'disponibilidad_sugerida', 'VARCHAR(40) NULL AFTER mensaje');
+    }
+
+    if (!tablaExiste($conn, $nameDb, 'usuarios')) {
+        return;
+    }
+
+    agregarColumnaSiFalta($conn, $nameDb, 'usuarios', 'evento_id', 'INT NULL AFTER id');
+    agregarColumnaSiFalta($conn, $nameDb, 'usuarios', 'origen', "ENUM('manual','luma','demo') NOT NULL DEFAULT 'manual' AFTER descripcion");
+    agregarColumnaSiFalta($conn, $nameDb, 'usuarios', 'luma_guest_id', 'VARCHAR(100) NULL AFTER origen');
+    agregarColumnaSiFalta($conn, $nameDb, 'usuarios', 'telefono', 'VARCHAR(50) NULL AFTER luma_guest_id');
+    agregarColumnaSiFalta($conn, $nameDb, 'usuarios', 'luma_estado', 'VARCHAR(40) NULL AFTER telefono');
+    agregarColumnaSiFalta($conn, $nameDb, 'usuarios', 'luma_ticket', 'VARCHAR(120) NULL AFTER luma_estado');
+    agregarColumnaSiFalta($conn, $nameDb, 'usuarios', 'luma_checked_in_at', 'DATETIME NULL AFTER luma_ticket');
+    agregarColumnaSiFalta($conn, $nameDb, 'usuarios', 'luma_qr_url', 'TEXT NULL AFTER luma_checked_in_at');
+    agregarColumnaSiFalta($conn, $nameDb, 'usuarios', 'luma_created_at', 'DATETIME NULL AFTER luma_qr_url');
+    agregarColumnaSiFalta($conn, $nameDb, 'usuarios', 'updated_at', 'TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP AFTER created_at');
+
+    $conn->exec("
+        CREATE TABLE IF NOT EXISTS importaciones_luma (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          evento_id INT NULL,
+          archivo VARCHAR(255) NOT NULL,
+          filas_total INT NOT NULL DEFAULT 0,
+          creados INT NOT NULL DEFAULT 0,
+          actualizados INT NOT NULL DEFAULT 0,
+          omitidos INT NOT NULL DEFAULT 0,
+          errores INT NOT NULL DEFAULT 0,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          INDEX idx_importaciones_evento (evento_id)
+        )
+    ");
 }
 
 $envPath = __DIR__ . '/../.env';
@@ -75,7 +138,7 @@ try {
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
     $conn->exec('SET NAMES utf8mb4');
-    asegurarColumnasSolicitudes($conn, $nameDb);
+    asegurarEsquema($conn, $nameDb);
 } catch (Exception $e) {
     responder(['exito' => false, 'mensaje' => 'Error de conexion MySQL: ' . $e->getMessage()], 500);
 }
