@@ -62,7 +62,7 @@ function renderRecibidas(solicitudes) {
           <p class="small-muted mb-2">${escapar(s.solicitante_cargo || 'Participante')} - ${escapar(s.solicitante_empresa || 'Sin empresa')}</p>
           <p><strong>Disponibilidad:</strong> ${escapar(s.disponibilidad_sugerida || 'Ahora')}</p>
           <p><strong>Mensaje:</strong> ${escapar(s.mensaje || 'Sin mensaje')}</p>
-          <div class="border rounded p-3 mb-3 bg-light">
+          <div class="border rounded p-3 mb-3" data-theme="dark" style="background-color: var(--poc-panel-bg); color: var(--poc-text); border-color: var(--poc-border) !important;">
             <div class="profile-label">Intereses</div>
             <p class="mb-2">${escapar(s.solicitante_intereses || 'No informado')}</p>
             <div class="profile-label">Busca</div>
