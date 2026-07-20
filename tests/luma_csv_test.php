@@ -18,6 +18,13 @@ foreach ($filas as $indice => $fila) {
     }
 }
 
+if (lumaNormalizarEncabezado('Tipo de participante') !== 'tipo_de_participante') {
+    throw new RuntimeException('No se normalizo la columna Tipo de participante.');
+}
+if (lumaClasificarRol(['tipo_de_participante' => 'Organizador']) !== 'Organizador') {
+    throw new RuntimeException('No se reconocio la categoria personalizada de Luma.');
+}
+
 echo "OK: lectura y clasificacion Luma\n";
 
 if (isset($argv[1])) {

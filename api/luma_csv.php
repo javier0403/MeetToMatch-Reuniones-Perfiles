@@ -3,7 +3,12 @@
 function lumaNormalizarEncabezado($valor)
 {
     $valor = preg_replace('/^\xEF\xBB\xBF/', '', (string)$valor);
-    return strtolower(trim($valor));
+    $valor = strtolower(trim($valor));
+    $convertido = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $valor);
+    if ($convertido !== false) {
+        $valor = $convertido;
+    }
+    return trim(preg_replace('/[^a-z0-9]+/', '_', $valor), '_');
 }
 
 function lumaDetectarDelimitador($linea)
@@ -90,6 +95,10 @@ function lumaClasificarRol($fila)
     $texto = strtolower(trim(implode(' ', [
         $fila['role'] ?? '',
         $fila['tipo_usuario'] ?? '',
+        $fila['tipo_participante'] ?? '',
+        $fila['tipo_de_participante'] ?? '',
+        $fila['categoria'] ?? '',
+        $fila['category'] ?? '',
         $fila['ticket_name'] ?? '',
     ])));
 
@@ -114,4 +123,3 @@ function lumaFechaMysql($valor)
         return null;
     }
 }
-

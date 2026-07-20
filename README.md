@@ -14,6 +14,8 @@ El objetivo es demostrar este flujo:
 
 El organizador tambien puede importar el listado historico exportado por Luma. La importacion usa el correo para crear o actualizar perfiles sin duplicarlos, omite registros no aprobados por defecto y permite corregir el rol despues de cargar el archivo.
 
+Cada registro manual exige seleccionar una categoria: `Organizador`, `Expositor` o `Asistente`. Para conservarla en las exportaciones de Luma, se deben crear esos tres tipos de entrada con los mismos nombres. El importador tambien reconoce columnas llamadas `Tipo de participante` o `Categoria`.
+
 ## Stack
 
 - PHP puro
