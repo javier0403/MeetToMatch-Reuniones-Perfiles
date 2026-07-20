@@ -12,6 +12,8 @@ El objetivo es demostrar este flujo:
 6. Acepta o rechaza.
 7. El solicitante revisa el estado.
 
+El organizador tambien puede importar el listado historico exportado por Luma. La importacion usa el correo para crear o actualizar perfiles sin duplicarlos, omite registros no aprobados por defecto y permite corregir el rol despues de cargar el archivo.
+
 ## Stack
 
 - PHP puro
@@ -25,10 +27,12 @@ El objetivo es demostrar este flujo:
 - `registro.html`: formulario para crear perfil.
 - `participantes.html`: listado, busqueda y perfil de participantes.
 - `solicitudes.html`: panel para revisar solicitudes recibidas/enviadas.
+- `importar.html`: carga CSV de Luma y correccion de roles.
 - `api/`: endpoints PHP y conexion a MySQL.
 - `css/`: estilos del POC.
 - `js/`: logica del frontend.
 - `database.sql`: tablas y datos demo.
+- `datos/luma_participantes_demo.csv`: CSV ficticio para probar la importacion.
 - `instalar.php`: crea la base/tablas y carga datos demo.
 - `docs/`: documentacion de apoyo.
 
@@ -46,8 +50,20 @@ Luego abrir:
 http://localhost/MeetToMatch-Reuniones-Perfiles/
 ```
 
-Reemplazar `NOMBRE_CARPETA` por el nombre real de la carpeta dentro de `htdocs`.
+Para probar la carga de participantes, abrir:
+
+```text
+http://localhost/MeetToMatch-Reuniones-Perfiles/importar.html
+```
+
+El CSV real de Luma contiene datos personales y no debe agregarse al repositorio. Para una demostracion segura se puede usar `datos/luma_participantes_demo.csv`.
+
+Opcionalmente, se puede importar desde consola usando el PHP de XAMPP:
+
+```powershell
+C:\xampp\php\php.exe scripts\importar_luma_cli.php "C:\ruta\exportacion-luma.csv"
+```
 
 ## Alcance
 
-Este POC no incluye login real, chat, calendario, videollamadas, IA, empresas ni integraciones. Esta hecho para validar el flujo principal rapidamente.
+Este POC no incluye login real, chat, calendario, videollamadas, IA ni integracion directa con la API de Luma. La carga desde Luma se realiza manualmente mediante CSV.

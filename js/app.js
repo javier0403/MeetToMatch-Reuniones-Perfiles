@@ -82,6 +82,7 @@ function navbar() {
             <li class="nav-item"><a class="nav-link" href="registro.html">Registro</a></li>
             <li class="nav-item"><a class="nav-link" href="participantes.html">Participantes</a></li>
             <li class="nav-item"><a class="nav-link" href="solicitudes.html">Solicitudes</a></li>
+            <li class="nav-item"><a class="nav-link" href="importar.html">Importar Luma</a></li>
           </ul>
           <div class="d-flex align-items-center gap-2">
             <button class="btn btn-sm btn-outline-info" type="button" onclick="mostrarMiQR()" id="btn-mi-qr" style="display: none;">Mi QR</button>

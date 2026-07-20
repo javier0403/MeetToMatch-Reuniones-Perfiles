@@ -87,6 +87,18 @@ try {
             responder(['exito' => false, 'mensaje' => 'Falta id de usuario'], 400);
         }
 
+        $actualStmt = $conn->prepare('SELECT * FROM usuarios WHERE id = ?');
+        $actualStmt->execute([(int)$data['id']]);
+        $actual = $actualStmt->fetch();
+        if (!$actual) {
+            responder(['exito' => false, 'mensaje' => 'Usuario no encontrado'], 404);
+        }
+
+        $tipo = $data['tipo_usuario'] ?? $actual['tipo_usuario'];
+        if (!in_array($tipo, ['Asistente', 'Expositor', 'Organizador'], true)) {
+            responder(['exito' => false, 'mensaje' => 'Tipo de usuario invalido'], 400);
+        }
+
         $stmt = $conn->prepare("
             UPDATE usuarios
             SET nombre = ?, apellido = ?, correo = ?, empresa = ?, cargo = ?, tipo_usuario = ?,
@@ -94,15 +106,15 @@ try {
             WHERE id = ?
         ");
         $stmt->execute([
-            trim($data['nombre'] ?? ''),
-            trim($data['apellido'] ?? ''),
-            trim($data['correo'] ?? ''),
-            trim($data['empresa'] ?? ''),
-            trim($data['cargo'] ?? ''),
-            $data['tipo_usuario'] ?? 'Asistente',
-            trim($data['intereses'] ?? ''),
-            trim($data['busca'] ?? ''),
-            trim($data['descripcion'] ?? ''),
+            trim($data['nombre'] ?? $actual['nombre']),
+            trim($data['apellido'] ?? $actual['apellido']),
+            strtolower(trim($data['correo'] ?? $actual['correo'])),
+            trim($data['empresa'] ?? $actual['empresa']),
+            trim($data['cargo'] ?? $actual['cargo']),
+            $tipo,
+            trim($data['intereses'] ?? $actual['intereses']),
+            trim($data['busca'] ?? $actual['busca']),
+            trim($data['descripcion'] ?? $actual['descripcion']),
             (int)$data['id']
         ]);
 
