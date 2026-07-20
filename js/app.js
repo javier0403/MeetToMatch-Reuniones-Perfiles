@@ -150,6 +150,30 @@ function inyectarModalesQR() {
   `;
 }
 
+function inyectarBottomNav() {
+  const div = document.createElement('div');
+  div.className = 'bottom-nav d-lg-none shadow-lg';
+  div.innerHTML = `
+    <a href="index.html" class="nav-item">
+      <span>🏠</span>
+      <small>Inicio</small>
+    </a>
+    <a href="participantes.html" class="nav-item">
+      <span>👥</span>
+      <small>Personas</small>
+    </a>
+    <a href="solicitudes.html" class="nav-item">
+      <span>✉️</span>
+      <small>Reuniones</small>
+    </a>
+    <a href="#" onclick="abrirEscanerQR(); return false;" class="nav-item qr-btn">
+      <span>📷</span>
+      <small>Escanear</small>
+    </a>
+  `;
+  document.body.appendChild(div);
+}
+
 let qrcodeObj = null;
 let html5QrcodeScanner = null;
 
@@ -236,10 +260,21 @@ document.addEventListener('DOMContentLoaded', () => {
   if (footerEl) footerEl.innerHTML = footer();
 
   inyectarModalesQR();
+  inyectarBottomNav();
+  
   cargarUsuarioActual().then(usuario => {
     if (usuario) {
       const btnQR = document.getElementById('btn-mi-qr');
       if (btnQR) btnQR.style.display = 'inline-block';
     }
   });
+
+  // Register Service Worker for PWA
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js')
+        .then(reg => console.log('SW registrado', reg))
+        .catch(err => console.log('Error SW', err));
+    });
+  }
 });
