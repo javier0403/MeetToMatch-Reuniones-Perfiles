@@ -46,6 +46,8 @@ function enviarCorreoSolicitudReunion(PDO $conn, int $solicitudId)
             s.id,
             s.mensaje,
             s.disponibilidad_sugerida,
+            b.inicio AS bloque_inicio,
+            b.fin AS bloque_fin,
             sol.nombre AS solicitante_nombre,
             sol.apellido AS solicitante_apellido,
             sol.correo AS solicitante_correo,
@@ -57,6 +59,7 @@ function enviarCorreoSolicitudReunion(PDO $conn, int $solicitudId)
             rec.apellido AS receptor_apellido,
             rec.correo AS receptor_correo
         FROM solicitudes_reunion s
+        LEFT JOIN bloques_horarios b ON b.id = s.bloque_horario_id
         JOIN usuarios sol ON sol.id = s.solicitante_id
         JOIN usuarios rec ON rec.id = s.receptor_id
         WHERE s.id = ?
@@ -71,7 +74,13 @@ function enviarCorreoSolicitudReunion(PDO $conn, int $solicitudId)
     $nombreSolicitante = trim($solicitud['solicitante_nombre'] . ' ' . ($solicitud['solicitante_apellido'] ?? ''));
     $nombreReceptor = trim($solicitud['receptor_nombre'] . ' ' . ($solicitud['receptor_apellido'] ?? ''));
     $linkPanel = baseUrlPoc() . '/solicitudes.html?usuario=' . urlencode((string)$solicitud['receptor_id']);
-    $disponibilidad = $solicitud['disponibilidad_sugerida'] ?: 'Ahora';
+    if (!empty($solicitud['bloque_inicio']) && !empty($solicitud['bloque_fin'])) {
+        $inicio = new DateTimeImmutable($solicitud['bloque_inicio']);
+        $fin = new DateTimeImmutable($solicitud['bloque_fin']);
+        $disponibilidad = $inicio->format('d-m-Y H:i') . ' - ' . $fin->format('H:i');
+    } else {
+        $disponibilidad = $solicitud['disponibilidad_sugerida'] ?: 'Horario no informado';
+    }
 
     try {
         $mail = new PHPMailer(true);
@@ -101,7 +110,7 @@ function enviarCorreoSolicitudReunion(PDO $conn, int $solicitudId)
                     <div style='background:#f4f9fc; padding:14px; border-left:4px solid #3aa9dc; margin:18px 0;'>
                         <p><strong>Empresa:</strong> " . htmlspecialchars($solicitud['solicitante_empresa'] ?? 'No informado') . "</p>
                         <p><strong>Cargo:</strong> " . htmlspecialchars($solicitud['solicitante_cargo'] ?? 'No informado') . "</p>
-                        <p><strong>Disponibilidad sugerida:</strong> " . htmlspecialchars($disponibilidad) . "</p>
+                        <p><strong>Horario solicitado:</strong> " . htmlspecialchars($disponibilidad) . "</p>
                         <p><strong>Mensaje:</strong><br>" . nl2br(htmlspecialchars($solicitud['mensaje'] ?: 'Sin mensaje adicional')) . "</p>
                     </div>
                     <p>Puedes revisar el perfil del solicitante y aceptar o rechazar desde el panel.</p>

@@ -134,13 +134,34 @@ function verPerfil(id) {
   perfilModal.show();
 }
 
-function abrirSolicitud() {
+async function abrirSolicitud() {
   if (!usuarioActual || !perfilSeleccionado) return;
   document.getElementById('receptor_id').value = perfilSeleccionado.id;
   document.getElementById('solicitudDestino').textContent = `Solicitud para ${perfilSeleccionado.nombre} ${perfilSeleccionado.apellido || ''}`;
   document.getElementById('solicitud-mensaje').innerHTML = '';
-  document.getElementById('disponibilidad_sugerida').value = 'Ahora';
+  const select = document.getElementById('bloque_horario_id');
+  const ayuda = document.getElementById('horarios-ayuda');
+  const boton = document.getElementById('btnEnviarSolicitud');
+  select.innerHTML = '<option value="">Cargando horarios...</option>';
+  select.disabled = true;
+  boton.disabled = true;
   solicitudModal.show();
+
+  const data = await apiGet(`${API_HORARIOS}?solicitante_id=${usuarioActual.id}&receptor_id=${perfilSeleccionado.id}`);
+  const disponibles = data.exito ? data.bloques.filter((bloque) => bloque.disponible) : [];
+
+  if (!disponibles.length) {
+    select.innerHTML = '<option value="">No hay horarios disponibles</option>';
+    ayuda.textContent = data.mensaje || 'Ambas personas tienen ocupados los bloques disponibles.';
+    return;
+  }
+
+  select.innerHTML = '<option value="">Selecciona un horario</option>' + disponibles.map((bloque) => `
+    <option value="${bloque.id}">${escapar(formatearHorario(bloque.inicio, bloque.fin))}</option>
+  `).join('');
+  select.disabled = false;
+  boton.disabled = false;
+  ayuda.textContent = `${disponibles.length} horarios libres para ambas personas.`;
 }
 
 async function enviarSolicitud(event) {
@@ -152,7 +173,7 @@ async function enviarSolicitud(event) {
     solicitante_id: usuarioActual.id,
     receptor_id: formData.receptor_id,
     mensaje: formData.mensaje,
-    disponibilidad_sugerida: formData.disponibilidad_sugerida
+    bloque_horario_id: formData.bloque_horario_id
   });
 
   if (!result.exito) {
