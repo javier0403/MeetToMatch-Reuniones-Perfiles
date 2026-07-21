@@ -57,6 +57,69 @@ function agregarColumnaSiFalta(PDO $conn, $nameDb, $tabla, $columna, $definicion
     }
 }
 
+function indiceExiste(PDO $conn, $nameDb, $tabla, $indice)
+{
+    $stmt = $conn->prepare("
+        SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS
+        WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND INDEX_NAME = ?
+    ");
+    $stmt->execute([$nameDb, $tabla, $indice]);
+    return (int)$stmt->fetchColumn() > 0;
+}
+
+function agregarIndiceSiFalta(PDO $conn, $nameDb, $tabla, $indice, $columnas)
+{
+    if (!indiceExiste($conn, $nameDb, $tabla, $indice)) {
+        $conn->exec("ALTER TABLE `$tabla` ADD INDEX `$indice` ($columnas)");
+    }
+}
+
+function asegurarBloquesDemo(PDO $conn)
+{
+    $conn->exec("
+        INSERT INTO eventos (nombre, slug, fecha_inicio, fecha_fin, activo)
+        VALUES ('Tecnologias Disruptivas', 'tecnologias-disruptivas', '2026-07-08 09:00:00', '2026-07-08 22:30:00', 1)
+        ON DUPLICATE KEY UPDATE
+          nombre = VALUES(nombre),
+          fecha_inicio = COALESCE(eventos.fecha_inicio, VALUES(fecha_inicio)),
+          fecha_fin = COALESCE(eventos.fecha_fin, VALUES(fecha_fin)),
+          activo = VALUES(activo)
+    ");
+
+    $stmtEvento = $conn->prepare('SELECT id FROM eventos WHERE slug = ? LIMIT 1');
+    $stmtEvento->execute(['tecnologias-disruptivas']);
+    $eventoId = (int)$stmtEvento->fetchColumn();
+    if (!$eventoId) {
+        return;
+    }
+
+    $stmtCantidad = $conn->prepare('SELECT COUNT(*) FROM bloques_horarios WHERE evento_id = ?');
+    $stmtCantidad->execute([$eventoId]);
+    if ((int)$stmtCantidad->fetchColumn() > 0) {
+        return;
+    }
+
+    // El historico de Luma registra actividad el 8 de julio entre 09:00 y 22:30 (hora de Chile).
+    $inicio = new DateTimeImmutable('2026-07-08 09:00:00');
+    $finEvento = new DateTimeImmutable('2026-07-08 22:30:00');
+    $stmtBloque = $conn->prepare("
+        INSERT INTO bloques_horarios (evento_id, inicio, fin, etiqueta, activo)
+        VALUES (?, ?, ?, ?, 1)
+    ");
+
+    while ($inicio < $finEvento) {
+        $fin = $inicio->modify('+30 minutes');
+        $etiqueta = $inicio->format('H:i') . ' - ' . $fin->format('H:i');
+        $stmtBloque->execute([
+            $eventoId,
+            $inicio->format('Y-m-d H:i:s'),
+            $fin->format('Y-m-d H:i:s'),
+            $etiqueta
+        ]);
+        $inicio = $fin;
+    }
+}
+
 function asegurarEsquema(PDO $conn, $nameDb)
 {
     $conn->exec("
@@ -71,8 +134,25 @@ function asegurarEsquema(PDO $conn, $nameDb)
         )
     ");
 
+    $conn->exec("
+        CREATE TABLE IF NOT EXISTS bloques_horarios (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          evento_id INT NULL,
+          inicio DATETIME NOT NULL,
+          fin DATETIME NOT NULL,
+          etiqueta VARCHAR(120) NULL,
+          activo TINYINT(1) NOT NULL DEFAULT 1,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE KEY uq_bloque_evento_inicio_fin (evento_id, inicio, fin),
+          INDEX idx_bloques_inicio (inicio),
+          FOREIGN KEY (evento_id) REFERENCES eventos(id) ON DELETE CASCADE
+        )
+    ");
+
     if (tablaExiste($conn, $nameDb, 'solicitudes_reunion')) {
+        agregarColumnaSiFalta($conn, $nameDb, 'solicitudes_reunion', 'bloque_horario_id', 'INT NULL AFTER receptor_id');
         agregarColumnaSiFalta($conn, $nameDb, 'solicitudes_reunion', 'disponibilidad_sugerida', 'VARCHAR(40) NULL AFTER mensaje');
+        agregarIndiceSiFalta($conn, $nameDb, 'solicitudes_reunion', 'idx_solicitudes_bloque_estado', '`bloque_horario_id`, `estado`');
     }
 
     if (!tablaExiste($conn, $nameDb, 'usuarios')) {
@@ -104,6 +184,8 @@ function asegurarEsquema(PDO $conn, $nameDb)
           INDEX idx_importaciones_evento (evento_id)
         )
     ");
+
+    asegurarBloquesDemo($conn);
 }
 
 $envPath = __DIR__ . '/../.env';

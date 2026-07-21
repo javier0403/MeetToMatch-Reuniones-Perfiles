@@ -1,5 +1,12 @@
 let usuariosSolicitud = [];
 
+function horarioSolicitud(solicitud) {
+  if (solicitud.bloque_inicio && solicitud.bloque_fin) {
+    return formatearHorario(solicitud.bloque_inicio, solicitud.bloque_fin);
+  }
+  return solicitud.disponibilidad_sugerida || 'Horario no informado';
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   const usuarioQuery = new URLSearchParams(window.location.search).get('usuario');
   if (usuarioQuery) setUsuarioId(usuarioQuery);
@@ -60,7 +67,7 @@ function renderRecibidas(solicitudes) {
             <span class="status-pill ${estadoClase(s.estado)}">${escapar(s.estado)}</span>
           </div>
           <p class="small-muted mb-2">${escapar(s.solicitante_cargo || 'Participante')} - ${escapar(s.solicitante_empresa || 'Sin empresa')}</p>
-          <p><strong>Disponibilidad:</strong> ${escapar(s.disponibilidad_sugerida || 'Ahora')}</p>
+          <p><strong>Horario:</strong> ${escapar(horarioSolicitud(s))}</p>
           <p><strong>Mensaje:</strong> ${escapar(s.mensaje || 'Sin mensaje')}</p>
           <div class="border rounded p-3 mb-3 bg-light">
             <div class="profile-label">Intereses</div>
@@ -94,7 +101,7 @@ function renderEnviadas(solicitudes) {
             <span class="status-pill ${estadoClase(s.estado)}">${escapar(s.estado)}</span>
           </div>
           <p class="small-muted mb-2">${escapar(s.receptor_cargo || 'Participante')} - ${escapar(s.receptor_empresa || 'Sin empresa')}</p>
-          <p><strong>Disponibilidad:</strong> ${escapar(s.disponibilidad_sugerida || 'Ahora')}</p>
+          <p><strong>Horario:</strong> ${escapar(horarioSolicitud(s))}</p>
           <p class="mb-0"><strong>Tu mensaje:</strong> ${escapar(s.mensaje || 'Sin mensaje')}</p>
         </div>
       </div>
@@ -103,7 +110,7 @@ function renderEnviadas(solicitudes) {
 }
 
 async function actualizarEstado(id, estado) {
-  const result = await apiSend(API_SOLICITUDES, 'PUT', { id, estado });
+  const result = await apiSend(API_SOLICITUDES, 'PUT', { id, estado, usuario_id: getUsuarioId() });
   if (!result.exito) {
     alert(result.mensaje || 'No se pudo actualizar');
     return;

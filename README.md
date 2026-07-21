@@ -7,10 +7,10 @@ El objetivo es demostrar este flujo:
 1. Un asistente se registra desde un formulario.
 2. Su perfil aparece en la lista de participantes.
 3. Busca y abre el perfil de un expositor o participante.
-4. Solicita una reunion privada con mensaje.
-5. El receptor revisa la solicitud.
-6. Acepta o rechaza.
-7. El solicitante revisa el estado.
+4. Elige un bloque horario disponible y solicita una reunion privada con mensaje.
+5. El receptor revisa la solicitud y su horario.
+6. Acepta o rechaza; el sistema impide reuniones superpuestas.
+7. El solicitante revisa el estado y el horario de la reunion.
 
 El organizador tambien puede importar el listado historico exportado por Luma. La importacion usa el correo para crear o actualizar perfiles sin duplicarlos, omite registros no aprobados por defecto y permite corregir el rol despues de cargar el archivo.
 
@@ -29,6 +29,7 @@ Cada registro manual exige seleccionar una categoria: `Organizador`, `Expositor`
 - `registro.html`: formulario para crear perfil.
 - `participantes.html`: listado, busqueda y perfil de participantes.
 - `solicitudes.html`: panel para revisar solicitudes recibidas/enviadas.
+- `horarios.html`: creacion y visualizacion de bloques de la agenda.
 - `importar.html`: carga CSV de Luma y correccion de roles.
 - `api/`: endpoints PHP y conexion a MySQL.
 - `css/`: estilos del POC.
@@ -68,4 +69,4 @@ C:\xampp\php\php.exe scripts\importar_luma_cli.php "C:\ruta\exportacion-luma.csv
 
 ## Alcance
 
-Este POC no incluye login real, chat, calendario, videollamadas, IA ni integracion directa con la API de Luma. La carga desde Luma se realiza manualmente mediante CSV.
+Este POC no incluye login real, chat, sincronizacion con calendarios externos, videollamadas, IA ni integracion directa con la API de Luma. La carga desde Luma se realiza manualmente mediante CSV.
