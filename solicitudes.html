@@ -12,15 +12,16 @@
 <body>
   <div id="app-navbar"></div>
 
-  <main class="container py-4">
+  <main class="hero min-vh-100">
+    <div class="container py-4">
     <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
       <div>
-        <h1 class="h2 mb-1">Solicitudes de reunión</h1>
-        <p class="small-muted mb-0">Revisa solicitudes recibidas y el estado de las que enviaste.</p>
+        <h1 class="h2 mb-1 text-white">Solicitudes de reunión</h1>
+        <p class="text-white opacity-75 mb-0">Revisa solicitudes recibidas y el estado de las que enviaste.</p>
       </div>
-      <a class="btn btn-meet-outline align-self-md-start" href="participantes.html">Volver a participantes</a>
+      <a class="btn btn-primary align-self-md-start" href="participantes.html">Volver a participantes</a>
     </div>
-
+    
     <div class="card mb-4">
       <div class="card-body">
         <label class="form-label">Usuario actual para demo</label>
@@ -45,6 +46,7 @@
       <section class="tab-pane fade" id="enviadas">
         <div id="solicitudes-enviadas" class="row g-3"></div>
       </section>
+    </div>
     </div>
   </main>
 

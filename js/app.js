@@ -1,6 +1,10 @@
 const API_USUARIOS = 'api/usuarios.php';
 const API_SOLICITUDES = 'api/solicitudes.php';
 const STORAGE_USER_ID = 'poc_usuario_id';
+function initTheme() {
+  document.documentElement.setAttribute('data-theme', 'dark');
+}
+initTheme();
 
 function getUsuarioId() {
   return localStorage.getItem(STORAGE_USER_ID);
@@ -84,7 +88,7 @@ function navbar() {
             <li class="nav-item"><a class="nav-link" href="solicitudes.html">Solicitudes</a></li>
           </ul>
           <div class="d-flex align-items-center gap-2">
-            <button class="btn btn-sm btn-outline-info" type="button" onclick="mostrarMiQR()" id="btn-mi-qr" style="display: none;">Mi QR</button>
+            <button class="btn btn-sm btn-primary" type="button" onclick="mostrarMiQR()" id="btn-mi-qr" style="display: none;">Mi QR</button>
             <button class="btn btn-sm btn-outline-warning" type="button" onclick="abrirEscanerQR()">Escanear</button>
             <span class="navbar-text small">Usuario: <strong id="usuario-actual-label">...</strong></span>
             <button class="btn btn-sm btn-outline-light" type="button" onclick="limpiarSesionDemo()">Cambiar</button>
