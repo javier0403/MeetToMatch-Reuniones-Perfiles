@@ -35,17 +35,33 @@ CREATE TABLE IF NOT EXISTS usuarios (
   FOREIGN KEY (evento_id) REFERENCES eventos(id) ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS bloques_horarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  evento_id INT NULL,
+  inicio DATETIME NOT NULL,
+  fin DATETIME NOT NULL,
+  etiqueta VARCHAR(120) NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_bloque_evento_inicio_fin (evento_id, inicio, fin),
+  INDEX idx_bloques_inicio (inicio),
+  FOREIGN KEY (evento_id) REFERENCES eventos(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS solicitudes_reunion (
   id INT AUTO_INCREMENT PRIMARY KEY,
   solicitante_id INT NOT NULL,
   receptor_id INT NOT NULL,
+  bloque_horario_id INT NULL,
   mensaje TEXT NULL,
   disponibilidad_sugerida VARCHAR(40) NULL,
   estado ENUM('Pendiente','Aceptada','Rechazada') NOT NULL DEFAULT 'Pendiente',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (solicitante_id) REFERENCES usuarios(id) ON DELETE CASCADE,
-  FOREIGN KEY (receptor_id) REFERENCES usuarios(id) ON DELETE CASCADE
+  FOREIGN KEY (receptor_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+  FOREIGN KEY (bloque_horario_id) REFERENCES bloques_horarios(id) ON DELETE SET NULL,
+  INDEX idx_solicitudes_bloque_estado (bloque_horario_id, estado)
 );
 
 CREATE TABLE IF NOT EXISTS importaciones_luma (
@@ -61,9 +77,13 @@ CREATE TABLE IF NOT EXISTS importaciones_luma (
   FOREIGN KEY (evento_id) REFERENCES eventos(id) ON DELETE SET NULL
 );
 
-INSERT INTO eventos (nombre, slug, activo)
-VALUES ('Tecnologias Disruptivas', 'tecnologias-disruptivas', 1)
-ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), activo = VALUES(activo);
+INSERT INTO eventos (nombre, slug, fecha_inicio, fecha_fin, activo)
+VALUES ('Tecnologias Disruptivas', 'tecnologias-disruptivas', '2026-07-08 09:00:00', '2026-07-08 22:30:00', 1)
+ON DUPLICATE KEY UPDATE
+  nombre = VALUES(nombre),
+  fecha_inicio = COALESCE(eventos.fecha_inicio, VALUES(fecha_inicio)),
+  fecha_fin = COALESCE(eventos.fecha_fin, VALUES(fecha_fin)),
+  activo = VALUES(activo);
 
 INSERT INTO usuarios (evento_id, nombre, apellido, correo, empresa, cargo, tipo_usuario, intereses, busca, descripcion, origen)
 VALUES

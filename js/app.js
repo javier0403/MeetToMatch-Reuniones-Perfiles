@@ -1,5 +1,6 @@
 const API_USUARIOS = 'api/usuarios.php';
 const API_SOLICITUDES = 'api/solicitudes.php';
+const API_HORARIOS = 'api/horarios.php';
 const STORAGE_USER_ID = 'poc_usuario_id';
 
 function getUsuarioId() {
@@ -82,6 +83,7 @@ function navbar() {
             <li class="nav-item"><a class="nav-link" href="registro.html">Registro</a></li>
             <li class="nav-item"><a class="nav-link" href="participantes.html">Participantes</a></li>
             <li class="nav-item"><a class="nav-link" href="solicitudes.html">Solicitudes</a></li>
+            <li class="nav-item"><a class="nav-link" href="horarios.html">Horarios</a></li>
             <li class="nav-item"><a class="nav-link" href="importar.html">Importar Luma</a></li>
           </ul>
           <div class="d-flex align-items-center gap-2">
@@ -110,6 +112,21 @@ function footer() {
       </div>
     </footer>
   `;
+}
+
+function formatearHorario(inicio, fin) {
+  if (!inicio || !fin) return 'Horario no informado';
+  const desde = new Date(String(inicio).replace(' ', 'T'));
+  const hasta = new Date(String(fin).replace(' ', 'T'));
+  if (Number.isNaN(desde.getTime()) || Number.isNaN(hasta.getTime())) return 'Horario no informado';
+
+  const fecha = new Intl.DateTimeFormat('es-CL', {
+    weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+  }).format(desde);
+  const horaFin = new Intl.DateTimeFormat('es-CL', {
+    hour: '2-digit', minute: '2-digit', hour12: false
+  }).format(hasta);
+  return `${fecha} - ${horaFin}`;
 }
 
 function inyectarModalesQR() {
