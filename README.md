@@ -25,19 +25,28 @@ Cada registro manual exige seleccionar una categoria: `Organizador`, `Expositor`
 
 ## Estructura
 
-- `index.html`: entrada breve del evento.
-- `registro.html`: formulario para crear perfil.
-- `participantes.html`: listado, busqueda y perfil de participantes.
-- `solicitudes.html`: panel para revisar solicitudes recibidas/enviadas.
-- `horarios.html`: creacion y visualizacion de bloques de la agenda.
-- `importar.html`: carga CSV de Luma y correccion de roles.
-- `api/`: endpoints PHP y conexion a MySQL.
-- `css/`: estilos del POC.
-- `js/`: logica del frontend.
-- `database.sql`: tablas y datos demo.
-- `datos/luma_participantes_demo.csv`: CSV ficticio para probar la importacion.
-- `instalar.php`: crea la base/tablas y carga datos demo.
-- `docs/`: documentacion de apoyo.
+```text
+/
+|-- api/                 Endpoints PHP, conexion MySQL y correo
+|-- css/                 Estilos compartidos
+|-- database/            Esquema SQL y datos demo
+|-- datos/               CSV ficticio para pruebas
+|-- docs/                Documentacion tecnica y de configuracion
+|-- js/                  Logica del frontend
+|-- scripts/             Herramientas de consola
+|-- tests/               Pruebas PHP
+|-- *.html               Paginas publicas servidas directamente por XAMPP
+|-- instalar.php         Instalador web local
+|-- manifest.json        Configuracion PWA
+`-- sw.js                Service worker de la PWA
+```
+
+Las paginas HTML permanecen en la raiz porque usan rutas relativas y XAMPP las
+publica directamente desde esta carpeta. Los ejecutables de tunel, archivos ZIP,
+logs, credenciales y exportaciones reales de Luma no forman parte del proyecto.
+
+La configuracion SMTP se explica en
+[`docs/CONFIGURACION_SMTP.md`](docs/CONFIGURACION_SMTP.md).
 
 ## Abrir
 

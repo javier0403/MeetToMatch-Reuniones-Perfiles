@@ -1,3 +1,4 @@
+-- Esquema y datos demo de Meet to Match POC.
 CREATE TABLE IF NOT EXISTS eventos (
   id INT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(180) NOT NULL,
